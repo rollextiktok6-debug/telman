@@ -56,3 +56,15 @@ header:has(#profile:not(.hidden)) #nav .auto-ai-mark,header:has(#profile:not(.hi
  header:has(#profile:not(.hidden)) .tools>.langs button{min-width:27px;padding:5px 6px}
  header:has(#profile:not(.hidden)) #nav.dg-member-nav>button{font-size:12px;padding:7px 8px}
 }
+
+/* Compact notification bell beside Digital Garage */
+header:has(#profile:not(.hidden)) #nav.dg-member-nav>#noticeNav{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:38px;padding:7px 10px;color:#d7b879;border:1px solid #645238;border-radius:10px;background:#1d1914;overflow:visible}
+#nav #noticeNav::after{display:none}
+#nav #noticeNav:hover,#nav #noticeNav:focus-visible{border-color:#d7b879;background:#30271b}
+.dg-notice-count{position:absolute;top:1px;right:1px;display:grid;place-items:center;min-width:17px;height:17px;padding:0 3px;border:1px solid #201b17;border-radius:999px;background:#d62f3d;color:#fff;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;pointer-events:none}
+.dg-notice-count[hidden]{display:none!important}
+.dg-notice-item{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:14px;border:1px solid #40372b;border-radius:13px;background:#19191d;overflow-wrap:anywhere}
+.dg-notice-item.dg-unread{border-color:#b58b4877;background:linear-gradient(135deg,#302619,#19191d 75%)}
+.dg-notice-symbol{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #6b573a;border-radius:10px;color:#d7b879;background:#282117;font-size:21px}
+.dg-notice-item>div{flex:1;min-width:0}.dg-notice-item strong{color:#ead3a2}.dg-notice-item p{margin:4px 0;font-size:14px;color:#d0ccc4;white-space:pre-wrap}.dg-notice-item small{font-size:11px;color:#a6a097}
+@media(max-width:620px){header:has(#profile:not(.hidden)) #nav.dg-member-nav>#noticeNav{flex-basis:39px;width:39px;height:35px}}
