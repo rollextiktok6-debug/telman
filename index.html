@@ -485,21 +485,21 @@ const AC=window.AudioContext||window.webkitAudioContext;
 if(!AC)return;
 const pref='apaz-auth-music-muted';
 let muted=false,volume=100;const volumeKey='apaz-music-volume-v2';try{muted=sessionStorage.getItem(pref)==='1';const saved=sessionStorage.getItem(volumeKey);if(saved!==null&&Number.isFinite(Number(saved)))volume=Math.max(0,Math.min(100,Math.round(Number(saved))))}catch{}
-let ctx=null,buffers={},playing=null,unlocked=false,epoch=0;
+let ctx=null,buffers={},playing=null,unlocked=false,epoch=0,adminTrack=null,musicLoading=false,musicChannel=null,musicClient=null;
 const phase=()=>account&&view!=='auth'?'member':!account&&view==='auth'?'auth':null;
 const allowed=()=>!!phase()&&!document.hidden&&!muted&&volume>0;
 const tracks=['auto','cinematic','lounge','piano','chill'];
 let trackPrefs={auth:'auto',member:'auto'};
 try{const saved=JSON.parse(sessionStorage.getItem('apaz-music-tracks')||'{}');for(const key of ['auth','member'])if(tracks.includes(saved[key]))trackPrefs[key]=saved[key]}catch{}
 const selectedTrack=()=>trackPrefs[phase()]||'auto';
-const trackNow=()=>selectedTrack()==='auto'?(phase()==='member'?'lounge':'cinematic'):selectedTrack();
+const trackNow=()=>adminTrack?'mp3:'+adminTrack.active_path:selectedTrack()==='auto'?(phase()==='member'?'lounge':'cinematic'):selectedTrack();
 const gainLevel=()=>.68*volume/100;
 function setTrack(v){if(!tracks.includes(v)||!phase())return;trackPrefs[phase()]=v;try{sessionStorage.setItem('apaz-music-tracks',JSON.stringify(trackPrefs))}catch{}unlocked=true;if(playing&&playing.track!==trackNow())stop();if(!muted&&volume>0)start();refresh()}
 const texts=()=>({az:['Fon musiqisi','Musiqini söndür','Musiqini aktiv et'],ru:['Фоновая музыка','Выключить музыку','Включить музыку'],en:['Background music','Mute music','Enable music']}[lang]||['Background music','Mute music','Enable music']);
 const volumeLabel=()=>({az:'Səs səviyyəsi',ru:'Громкость',en:'Volume'}[lang]||'Volume');
 function save(){try{sessionStorage.setItem(pref,muted?'1':'0');sessionStorage.setItem(volumeKey,String(volume))}catch{}}
 function setVolume(v){volume=Math.max(0,Math.min(100,Math.round(Number(v)||0)));muted=false;unlocked=true;save();if(!volume){stop()}else if(playing){const now=ctx.currentTime;const gain=playing.gain.gain;gain.cancelScheduledValues(now);gain.setTargetAtTime(gainLevel(),now,.06)}else{start()}refresh()}
-function refresh(){const b=document.getElementById('authMusicToggle');if(!b)return;const l=texts(),silent=muted||volume===0;const picker=document.getElementById('authMusicTrack');if(picker){picker.value=selectedTrack();picker.setAttribute('aria-label',({az:'Musiqi seçimi',ru:'Выбор музыки',en:'Music selection'}[lang]));picker.options[0].textContent=({az:'Avtomatik · Premium',ru:'Авто · Premium',en:'Auto · Premium'}[lang])}const slider=document.getElementById('authMusicVolume'),label=document.getElementById('authMusicValue');if(slider){slider.value=String(silent?0:volume);slider.setAttribute('aria-label',volumeLabel());slider.style.setProperty('--volume-fill',(silent?0:volume)+'%')}if(label)label.textContent=(muted?0:volume)+'%';b.setAttribute('aria-pressed',String(!silent));b.setAttribute('aria-label',silent?l[2]:l[1]);b.title=silent?l[2]:l[1];b.classList.toggle('music-muted',silent);b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Z"/>'+(silent?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>')+'</svg><span>'+l[0]+'</span>'}
+function refresh(){const b=document.getElementById('authMusicToggle');if(!b)return;const l=texts(),silent=muted||volume===0;const picker=document.getElementById('authMusicTrack');if(picker){let custom=picker.querySelector('[data-admin-music]');if(adminTrack){if(!custom){custom=document.createElement('option');custom.dataset.adminMusic='1';custom.value='admin';picker.append(custom)}custom.textContent=adminTrack.title||'MP3';picker.value='admin';picker.disabled=true}else{custom?.remove();picker.disabled=false;picker.value=selectedTrack()}picker.setAttribute('aria-label',({az:'Musiqi seçimi',ru:'Выбор музыки',en:'Music selection'}[lang]));picker.options[0].textContent=({az:'Avtomatik · Premium',ru:'Авто · Premium',en:'Auto · Premium'}[lang])}const slider=document.getElementById('authMusicVolume'),label=document.getElementById('authMusicValue');if(slider){slider.value=String(silent?0:volume);slider.setAttribute('aria-label',volumeLabel());slider.style.setProperty('--volume-fill',(silent?0:volume)+'%')}if(label)label.textContent=(muted?0:volume)+'%';b.setAttribute('aria-pressed',String(!silent));b.setAttribute('aria-label',silent?l[2]:l[1]);b.title=silent?l[2]:l[1];b.classList.toggle('music-muted',silent);b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4V4Z"/>'+(silent?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>')+'</svg><span>'+l[0]+'</span>'}
 function makeBuffer(){
  const rate=16000,seconds=16,b=ctx.createBuffer(1,rate*seconds,rate),d=b.getChannelData(0);
  const chords=[[130.81,164.81,196,293.66],[110,130.81,164.81,261.63],[87.31,130.81,174.61,220],[98,146.83,196,246.94]];
@@ -521,16 +521,22 @@ function makeExtraBuffer(kind){
  for(let k=0;k<4;k++){const c=chords[k];for(let i=0;i<rate*bar;i++){const t=i/rate,env=Math.min(1,t/.45,(bar-t)/.65),beat=Math.floor(t/interval),u=t-beat*interval,f=c[[0,2,3,4,2,3,1,4][beat%8]],a=Math.min(1,u/.035,(interval-u)/.08)*Math.exp(-(kind==='piano'?2:4)*u);let v=.22*a*(Math.sin(tau*f*u)+.17*Math.sin(tau*f*2*u)+.045*Math.sin(tau*f*3*u));if(kind==='chill'){v+=.085*Math.sin(tau*c[0]*t)*(.8+.2*Math.cos(tau*t/2));v+=.025*Math.sin(tau*55*u)*Math.exp(-u*15)*Math.min(1,u/.008)}else{for(let n=0;n<3;n++)v+=.027*Math.sin(tau*c[n]*t)}d[k*rate*bar+i]=v*env}}
  return b;
 }
-function stop(immediate=false){epoch++;if(!playing)return;const p=playing;playing=null;try{const now=ctx.currentTime;p.gain.gain.cancelScheduledValues(now);p.gain.gain.setValueAtTime(p.gain.gain.value,now);if(immediate){p.gain.gain.setValueAtTime(0,now);p.source.stop(now)}else{p.gain.gain.linearRampToValueAtTime(0,now+.45);p.source.stop(now+.46)}}catch{}}
+function stop(immediate=false){epoch++;if(!playing)return;const p=playing;playing=null;if(p.media){try{p.media.pause();p.media.removeAttribute('src');p.media.load();p.source.disconnect();p.gain.disconnect()}catch{}return}try{const now=ctx.currentTime;p.gain.gain.cancelScheduledValues(now);p.gain.gain.setValueAtTime(p.gain.gain.value,now);if(immediate){p.gain.gain.setValueAtTime(0,now);p.source.stop(now)}else{p.gain.gain.linearRampToValueAtTime(0,now+.45);p.source.stop(now+.46)}}catch{}}
 async function start(){
  if(!allowed()||!unlocked||playing)return;
  const seq=++epoch,track=trackNow();
  try{ctx??=new AC();if(ctx.state!=='running')await ctx.resume();if(seq!==epoch||!allowed()||track!==trackNow()||playing||ctx.state!=='running')return;
+ if(track.startsWith('mp3:')){
+ const media=new Audio();media.crossOrigin='anonymous';media.loop=true;media.preload='auto';media.src=PUBLIC_API+'/storage/v1/object/public/apaz-music/'+encodeURIComponent(adminTrack.active_path);const source=ctx.createMediaElementSource(media),gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);gain.gain.value=gainLevel();playing={source,gain,track,media};
+ try{await media.play();if(seq!==epoch||!allowed()||track!==trackNow()){if(playing?.media===media)stop(true);else media.pause()}}catch{if(playing?.media===media)stop(true)}return;
+ }
  buffers[track]??=(track==='lounge'?makeMemberBuffer():track==='cinematic'?makeBuffer():makeExtraBuffer(track));if(seq!==epoch||!allowed()||track!==trackNow())return;
  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffers[track];source.loop=true;source.connect(gain);gain.connect(ctx.destination);const now=ctx.currentTime;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(gainLevel(),now+1);source.onended=()=>{source.disconnect();gain.disconnect()};source.start();playing={source,gain,track}
  }catch{ /* Autoplay restrictions or unavailable audio must never affect sign-in. */ }
 }
-function sync(){
+async function refreshAdminMusic(){if(musicLoading)return;musicLoading=true;try{const r=await fetch(PUBLIC_API+'/rest/v1/apaz_music_settings?id=eq.1&select=active_path,title',{headers:{apikey:PUBLIC_KEY},cache:'no-store'});if(!r.ok)return;const rows=await r.json(),next=rows[0];const valid=next?.active_path&&/^[a-z0-9-]+\.mp3$/.test(next.active_path)?next:null;const old=trackNow();adminTrack=valid;if(trackNow()!==old)stop(true);sync()}catch{}finally{musicLoading=false}}
+function connectAdminMusic(){if(!authClient||musicClient===authClient)return;if(musicChannel&&musicClient)musicClient.removeChannel(musicChannel).catch(()=>{});musicClient=authClient;musicChannel=authClient.channel('apaz-active-music').on('postgres_changes',{event:'UPDATE',schema:'public',table:'apaz_music_settings',filter:'id=eq.1'},refreshAdminMusic).subscribe(status=>{if(status==='SUBSCRIBED')refreshAdminMusic()})}
+function sync(){connectAdminMusic();
  const current=phase(),existing=document.getElementById('memberMusicControls');
  if(current!=='member'&&existing)existing.remove();
  if(!current){stop();return}
@@ -545,9 +551,9 @@ function sync(){
 function gesture(e){if(!phase()||muted||e.target?.closest?.('.auth-music-controls'))return;unlocked=true;start()}
 document.addEventListener('click',gesture,true);
 document.addEventListener('keydown',gesture,true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(true);else if(unlocked)start()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(true);else{refreshAdminMusic();if(unlocked)start()}});
 window.addEventListener('pagehide',()=>stop(true));
-const original=render;render=function(){original();sync()};sync();
+const original=render;render=function(){original();sync()};sync();refreshAdminMusic();setInterval(()=>{if(!document.hidden){connectAdminMusic();refreshAdminMusic()}},15000);
 })();
 </script><script>
 (function(){
