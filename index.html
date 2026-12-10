@@ -486,7 +486,7 @@ let muted=false,volume=48;const volumeKey='apaz-auth-music-volume';try{muted=ses
 let ctx=null,buffers={},playing=null,unlocked=false,epoch=0;
 const phase=()=>account&&view!=='auth'?'member':!account&&view==='auth'?'auth':null;
 const allowed=()=>!!phase()&&!document.hidden&&!muted&&volume>0;
-const gainLevel=()=> (phase()==='member'?.16:.25)*volume/100;
+const gainLevel=()=> (phase()==='member'?.24:.34)*volume/100;
 const texts=()=>({az:['Fon musiqisi','Musiqini söndür','Musiqini aktiv et'],ru:['Фоновая музыка','Выключить музыку','Включить музыку'],en:['Background music','Mute music','Enable music']}[lang]||['Background music','Mute music','Enable music']);
 const volumeLabel=()=>({az:'Səs səviyyəsi',ru:'Громкость',en:'Volume'}[lang]||'Volume');
 function save(){try{sessionStorage.setItem(pref,muted?'1':'0');sessionStorage.setItem(volumeKey,String(volume))}catch{}}
