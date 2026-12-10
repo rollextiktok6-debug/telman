@@ -28,3 +28,31 @@
 @media(max-width:1200px){#nav.dg-member-nav{display:flex;order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:4px 0 8px}#nav.dg-member-nav button{flex:none}}
 @media(max-width:700px){.dg-full .digital-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dg-full .digital-grid button{min-height:90px}.dg-page{padding-top:20px}.auto-ai-dialog .digital-head h2{font-size:25px}.ai-emblem,.dg-hub-emblem{width:42px;height:42px}.ai-emblem .auto-ai-mark,.dg-hub-emblem .dg-hub-mark{width:28px;height:28px}.digital-intro{gap:10px}}
 @media(max-width:420px){.auto-ai-dialog form[data-dform="assistant"]{grid-template-columns:1fr}}
+
+/* Member header: keep language, profile and logout on one aligned row. */
+header:has(#profile:not(.hidden)) .head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;max-width:1680px;padding-top:10px;padding-bottom:10px}
+header:has(#profile:not(.hidden)) .head>.logo{grid-column:1;grid-row:1;min-width:0}
+header:has(#profile:not(.hidden)) .head>.logo .gold-brand-logo{width:clamp(150px,14vw,215px);max-height:58px}
+header:has(#profile:not(.hidden)) .head>.tools{grid-column:3;grid-row:1;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:7px;min-width:max-content}
+header:has(#profile:not(.hidden)) .tools>.langs{flex:none;flex-wrap:nowrap;gap:2px;padding:3px}
+header:has(#profile:not(.hidden)) .tools>.langs button{min-width:30px;padding:6px 7px}
+header:has(#profile:not(.hidden)) .tools>#profile,header:has(#profile:not(.hidden)) .tools>#logoutBtn{flex:none;white-space:nowrap;min-height:38px;margin:0;padding:7px 11px;font-size:12px}
+header:has(#profile:not(.hidden)) .tools>#profile{border:1px solid #3d3529;background:#171719;border-radius:10px}
+header:has(#profile:not(.hidden)) #nav.dg-member-nav{grid-column:2;grid-row:1;display:flex;flex-wrap:nowrap;align-items:center;justify-content:safe center;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:thin;padding:3px 0}
+header:has(#profile:not(.hidden)) #nav.dg-member-nav>button{flex:none;white-space:nowrap;font-size:13px;padding:8px 9px}
+header:has(#profile:not(.hidden)) #nav .auto-ai-mark,header:has(#profile:not(.hidden)) #nav .dg-hub-mark{width:21px;height:21px}
+@media(max-width:1500px){
+ header:has(#profile:not(.hidden)) .head{grid-template-columns:minmax(0,1fr) auto;gap:8px 16px}
+ header:has(#profile:not(.hidden)) .head>.tools{grid-column:2}
+ header:has(#profile:not(.hidden)) #nav.dg-member-nav{grid-column:1/-1;grid-row:2;border-top:1px solid #302a22;padding:8px 0 2px}
+}
+@media(max-width:620px){
+ header:has(#profile:not(.hidden)) .head{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:8px;padding-bottom:8px}
+ header:has(#profile:not(.hidden)) .head>.logo{grid-column:1;grid-row:1;justify-self:center}
+ header:has(#profile:not(.hidden)) .head>.logo .gold-brand-logo{width:165px;max-height:45px}
+ header:has(#profile:not(.hidden)) .head>.tools{grid-column:1;grid-row:2;justify-content:center;min-width:0;gap:5px}
+ header:has(#profile:not(.hidden)) #nav.dg-member-nav{grid-row:3;justify-content:safe center}
+ header:has(#profile:not(.hidden)) .tools>#profile,header:has(#profile:not(.hidden)) .tools>#logoutBtn{min-height:34px;padding:6px 8px;font-size:11px}
+ header:has(#profile:not(.hidden)) .tools>.langs button{min-width:27px;padding:5px 6px}
+ header:has(#profile:not(.hidden)) #nav.dg-member-nav>button{font-size:12px;padding:7px 8px}
+}
