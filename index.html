@@ -560,4 +560,31 @@ document.addEventListener('change',e=>{if(e.target.id==='apReviewRating')draft.r
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='apazReviewForm')return;e.preventDefault();if(submitting||!account||!authClient)return;const id=account.id,v=new FormData(f),name=String(v.get('name')).trim(),body=String(v.get('body')).trim(),rating=Number(v.get('rating'));if(name.length<2||body.length<10||rating<1||rating>5||!Number.isInteger(rating))return;submitting=true;f.querySelector('button').disabled=true;try{const {error}=await authClient.from('apaz_reviews').insert({display_name:name,rating,body});if(error)throw error;if(owner===id){draft={name:'',rating:'5',body:''};note={key:8,error:false}}}catch(err){if(owner===id)note={key:err.code==='23505'?12:13,error:true}}finally{submitting=false;if(owner===id)mountReviews()}});
 const original=render;render=function(){original();mountClock();mountReviews()};mountClock();mountReviews();setInterval(tick,1000);
 })();
+</script><style id="apazSeasonStyle">
+#apazSeasonLayer{position:fixed;inset:0;overflow:hidden;pointer-events:none!important;z-index:850;contain:strict}
+#apazSeasonLayer span{position:absolute;top:-24px;left:var(--x);font-size:var(--size);line-height:1;opacity:0;animation:apaz-season-fall var(--duration) linear var(--delay) infinite;will-change:transform,opacity;color:#fff;text-shadow:0 0 7px #addbff88}
+#apazSeasonLayer[data-effect="novruz"] span{color:#92cf8b;text-shadow:0 0 6px #90d7a344}
+#apazSeasonLayer[data-effect="celebration"] span,#apazSeasonLayer[data-effect="newyear"] span:nth-child(4n){color:#e8ca8b;text-shadow:0 0 8px #dbab5577}
+html[data-apaz-theme="day"] #apazSeasonLayer[data-effect="snow"] span{color:#86b2d1;text-shadow:none}
+@keyframes apaz-season-fall{0%{transform:translate3d(0,-15px,0) rotate(0);opacity:0}8%{opacity:.55}85%{opacity:.45}100%{transform:translate3d(var(--drift),calc(100vh + 55px),0) rotate(var(--rotation));opacity:0}}
+@media(prefers-reduced-motion:reduce){#apazSeasonLayer{display:none!important}}
+</style><script>
+(()=>{
+'use strict';
+const variants={snow:['❄','✦','•','❅'],newyear:['❄','✧','❅','✦','•'],novruz:['✿','❀','❋','🌸','🌿'],celebration:['✦','✧','◆','•','★']};
+let selected='off',layer=null,busy=false;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function paint(effect){
+ selected=Object.hasOwn(variants,effect)?effect:'off';
+ const allowed=selected!=='off'&&!reduced.matches&&view!=='admin';
+ if(!allowed){layer?.remove();layer=null;return}
+ if(layer?.dataset.effect===selected)return;
+ layer?.remove();layer=document.createElement('div');layer.id='apazSeasonLayer';layer.dataset.effect=selected;layer.setAttribute('aria-hidden','true');
+ const symbols=variants[selected],count=innerWidth<680?19:34;
+ for(let i=0;i<count;i++){const node=document.createElement('span');node.textContent=symbols[i%symbols.length];const duration=12+Math.random()*13;node.style.setProperty('--x',Math.random()*100+'%');node.style.setProperty('--size',(8+Math.random()*13)+'px');node.style.setProperty('--duration',duration+'s');node.style.setProperty('--delay',(-Math.random()*duration)+'s');node.style.setProperty('--drift',(Math.random()*100-50)+'px');node.style.setProperty('--rotation',(Math.random()*220-110)+'deg');layer.append(node)}
+ document.body.append(layer);
+}
+async function refresh(){if(busy||document.hidden)return;busy=true;try{const res=await fetch(PUBLIC_API+'/rest/v1/apaz_seasonal_effects?id=eq.1&select=effect',{headers:{apikey:PUBLIC_KEY},cache:'no-store'});if(!res.ok)throw Error('Season unavailable');const rows=await res.json();paint(rows[0]?.effect||'off')}catch{paint('off')}finally{busy=false}}
+const original=render;render=function(){original();paint(selected)};reduced.addEventListener?.('change',()=>paint(selected));document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});refresh();setInterval(refresh,15000);
+})();
 </script></body></html>
