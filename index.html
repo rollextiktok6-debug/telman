@@ -589,4 +589,137 @@ function paint(effect){
 async function refresh(){if(busy||document.hidden)return;busy=true;try{const res=await fetch(PUBLIC_API+'/rest/v1/apaz_seasonal_effects?id=eq.1&select=effect,click_enabled',{headers:{apikey:PUBLIC_KEY},cache:'no-store'});if(!res.ok)throw Error('Season unavailable');const rows=await res.json();clickEnabled=rows[0]?.click_enabled===true;paint(rows[0]?.effect||'off')}catch{clickEnabled=false;paint('off')}finally{busy=false}}
 const original=render;render=function(){original();paint(selected)};reduced.addEventListener?.('change',()=>paint(selected));document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});refresh();setInterval(refresh,15000);
 })();
+</script><style id="apazMobileStyle">
+#apazMobileNav,#apazMobileMenuButton,#apazMobileMenu{display:none}
+@media (max-width: 767px) and (pointer: coarse){
+html{scroll-padding-top:76px}
+body{overflow-x:hidden}
+header:has(#profile:not(.hidden)) .head,header .head{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:8px;min-height:66px;padding:8px 13px!important}
+header .head>.logo{flex:1 1 auto;min-width:0;max-width:190px}
+header .head>.logo .gold-brand-logo{width:min(100%,180px);max-height:48px;height:auto}
+header .head>.tools{display:flex!important;flex-wrap:nowrap!important;gap:6px;flex:0 0 auto;align-items:center}
+header:has(#profile:not(.hidden)) #nav.dg-member-nav{display:flex!important;order:1;flex:0 0 auto!important;min-width:0;overflow:visible!important;justify-content:center!important;align-items:center;border:0!important;padding:0!important;gap:0!important}
+header:has(#profile:not(.hidden)) #nav.dg-member-nav>button:not(#noticeNav){display:none!important}
+header:has(#profile:not(.hidden)) #nav.dg-member-nav>#noticeNav{width:42px;height:44px;flex:0 0 42px;background:var(--panel);border:1px solid var(--line);color:var(--gold);border-radius:12px}
+header:has(#profile:not(.hidden)) .head>.tools{order:2}
+header:has(#profile:not(.hidden)) .head>.tools>:not(#apazMobileMenuButton){display:none!important}
+header:not(:has(#profile:not(.hidden))) #nav{display:none!important}
+header .head>.tools .langs{flex-wrap:nowrap;gap:2px;padding:2px}
+header .head>.tools .langs button{min-width:30px;min-height:36px;font-size:11px;padding:4px 6px}
+header .head>.tools #themeToggle{width:36px;height:36px}
+#apazMobileMenuButton{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--gold)}
+#apazMobileMenuButton[hidden],#apazMobileMenu[hidden],#apazMobileNav[hidden]{display:none!important}
+#apazMobileMenu{position:absolute;display:grid;right:10px;top:calc(100% + 7px);width:min(290px,calc(100vw - 20px));max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain;padding:11px;gap:5px;background:var(--panel);color:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 45px #0006;z-index:30}
+#apazMobileMenu button{min-height:44px;display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-color:var(--line);background:var(--bg);font-size:13px;line-height:1.3}
+#apazMobileMenu .ap-mobile-langs{display:flex;gap:6px;padding:4px 0}
+#apazMobileMenu .ap-mobile-langs button{flex:1;justify-content:center}
+#apazMobileMenu .ap-mobile-langs button.on{color:var(--gold);border-color:var(--gold)}
+#apazMobileNav{position:fixed;z-index:880;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -5px 28px #0003}
+#apazMobileNav button{display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;min-height:53px;gap:3px;padding:5px 1px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-weight:600;background:none;line-height:1.12}
+#apazMobileNav button svg,#apazMobileMenu button svg{width:22px;height:22px;flex:none}
+#apazMobileNav button span{font-size:10px;overflow-wrap:anywhere;text-align:center}
+#apazMobileNav button[aria-current="page"]{color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);border-color:color-mix(in srgb,var(--gold) 22%,transparent)}
+body:has(#apazMobileNav:not([hidden])){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+body:has(#apazMobileNav:not([hidden])) #apazWaFloat{bottom:calc(78px + env(safe-area-inset-bottom))!important;right:11px}
+body:has(#apazMobileNav:not([hidden])) #apazChat{bottom:calc(134px + env(safe-area-inset-bottom))!important;right:11px}
+body:has(#apazMobileNav:not([hidden])) #apazChatPanel{height:min(470px,calc(100dvh - 214px));min-height:160px}
+#apazWaFloat .apaz-wa-label{display:none}
+#apazWaFloat .apaz-wa-bubble,#apazChatLauncher{width:46px;height:46px}
+#apazWaFloat svg{width:26px;height:26px}
+body:has(#apazMobileNav:not([hidden])) #toast{bottom:calc(73px + env(safe-area-inset-bottom))}
+#app{min-width:0}
+#app>.shell,#app>.auth{max-width:100%;min-width:0}
+#app .member-home,#app .member-detail,#app .member-downloads,#app .dg-page,#app .member-admin{padding-left:12px;padding-right:12px}
+#app .auth{gap:14px;padding:12px;min-height:0}
+#app .auth-side{order:-1;padding:0;width:100%;background:none}
+#app .auth-form{width:100%;max-width:440px;padding:19px 16px;border-radius:16px}
+#app .auth-form h2{font-size:26px;margin:7px 0}
+#app .auth-form input:not([type=checkbox]),#app .auth-form select{font-size:16px;min-height:44px}
+#app .auth-form .wide,#app .form-tabs button{min-height:44px}
+#app .auth-visual{min-height:0;padding:0;width:100%;gap:9px}
+#app .auth-visual h1{font-size:23px;line-height:1.16;margin:6px 0}
+#app .auth-intro p{font-size:13px}
+#app .auth-stage .stage-frame{aspect-ratio:16/9;min-height:0}
+#app .member-home #apazBakuClock{margin:9px 0;padding:9px 12px;gap:7px}
+#app .member-home .ap-clock-digits{font-size:24px}
+#app .member-hero.hero{display:flex;flex-direction:column;gap:10px;margin:10px 0 17px;padding:12px;min-height:0;border-radius:17px}
+#app .member-hero .member-showcase{order:-1;min-width:0;width:100%}
+#app .member-hero .member-frame{width:100%;height:auto;min-height:0;aspect-ratio:16/9}
+#app .member-hero .member-caption{padding:8px;gap:5px}
+#app .member-hero .hero-copy{margin:0;padding:0;max-width:none;width:100%}
+#app .member-hero .hero-copy h1{font-size:25px;line-height:1.12;letter-spacing:-.03em;margin:6px 0 8px}
+#app .member-hero .hero-copy p{font-size:13px;line-height:1.45;margin:0 0 12px}
+#app .member-hero .hero-copy .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#app .member-hero .hero-copy .actions button{min-height:44px;padding:8px 6px;font-size:12px}
+#app .member-home{display:flex;flex-direction:column}
+#app .member-home #catalog{order:0;margin:0;padding:4px 0 18px;scroll-margin-top:82px}
+#app .member-home #apazBakuClock{order:-5}
+#app .member-home .member-hero{order:-4}
+#app .member-home #catalog{order:-3}
+#app .member-home #digitalHub{order:-2}
+#app .member-home .section-top,#app .member-detail .section-top{display:flex;align-items:stretch;flex-direction:column;gap:8px;margin-bottom:12px;padding-bottom:10px}
+#app .member-home .section-top h2,#app .member-detail .section-top h2{font-size:23px;line-height:1.2;margin:4px 0}
+#app .member-home .section-top .search{width:100%;max-width:none;min-height:44px;font-size:16px;background:var(--panel);color:var(--white);padding:10px 12px}
+#app .member-home .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#app .member-home .car{min-width:0;min-height:0;border-radius:13px;box-shadow:none}
+#app .member-home .car .carimg{aspect-ratio:16/10;height:auto;min-height:0}
+#app .member-home .car .car-body{padding:9px 8px;gap:4px}
+#app .member-home .car-body strong{font-size:13px;min-height:0;overflow-wrap:anywhere;line-height:1.25}
+#app .member-home .car-body small{font-size:11px;min-height:0;line-height:1.3;overflow-wrap:anywhere}
+#app .member-home .car-body span{width:22px;height:22px;font-size:12px}
+#app .member-home .package-price-badge,#app .member-home .car-coming-badge{top:5px;right:5px;padding:4px 6px;font-size:10px;max-width:calc(100% - 10px)}
+#app .member-home .package-price-badge strong{font-size:12px}
+#app .member-home .package-price-badge small{font-size:9px}
+#app .digital-hub{margin:6px 0 17px;padding:13px;border-radius:15px}
+#app .digital-intro{gap:9px}
+#app .digital-intro h2{font-size:21px}
+#app .digital-grid,#app .dg-full .digital-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#app .digital-grid button,#app .dg-full .digital-grid button{min-height:66px;padding:9px;gap:5px}
+#app .digital-grid strong{font-size:12px;overflow-wrap:anywhere}
+#app .member-detail .model-banner{margin:10px 0;gap:9px;padding:8px;min-width:0}
+#app .member-detail .model-banner .panel{padding:12px}
+#app .member-detail .model-banner h1{font-size:25px;overflow-wrap:anywhere}
+#app .member-detail .model-banner .carimg{height:auto;min-height:0;aspect-ratio:16/10}
+#app .member-detail .chips button{min-height:44px;padding:8px 10px}
+#app .member-detail .products,#app .member-downloads .products,#app .member-home .feature{grid-template-columns:minmax(0,1fr);gap:10px}
+#app .member-detail .product,#app .member-downloads .panel,#app .member-home .feature .panel,#app .member-home #apazReviews .panel{padding:15px;border-radius:14px;min-width:0}
+#app .member-detail .x5-package{padding:15px;border-radius:15px}
+#app .member-detail .x5-package button,#app .member-detail .product button,#app .member-downloads .primary,#app .member-back{min-height:44px}
+#app .member-home .news-grid{grid-template-columns:minmax(0,1fr)}
+#app .member-home .news-card{border-radius:14px}
+#app .member-home .news-body{padding:14px}
+#app .member-home .section,#app .member-downloads .section{margin-bottom:16px}
+#app .ap-review-form input,#app .ap-review-form textarea,#app .ap-review-form select{font-size:16px;min-height:44px}
+#app .ap-review-form button{min-height:44px;width:100%}
+footer .foot{padding:14px 12px;font-size:11px;gap:7px}
+@media (max-width:360px){header .head>.logo{max-width:150px}header .head>.tools{gap:4px}#apazMobileNav button span{font-size:9px}}
+}
+</style><script>
+(()=>{
+'use strict';
+const mobile=matchMedia('(max-width: 767px) and (pointer: coarse)');
+const paths={home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',catalog:'<path d="m5 10 2-5h10l2 5M3 10h18v8H3zM5 18v3m14-3v3M7 14h.01M17 14h.01"/>',downloads:'<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',garage:'<path d="m3 10 9-7 9 7v11H3zM7 21V12h10v9M7 15h10m-10 3h10"/>',profile:'<circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',theme:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>',chat:'<path d="M21 11a8 8 0 0 1-8 8H5l-3 2 1-6a8 8 0 1 1 18-4z"/>',ai:'<path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',logout:'<path d="M10 17l5-5-5-5m5 5H3M14 3h6v18h-6"/>'};
+const icon=k=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[k]+'</svg>';
+const labels={az:['Əsas','Avtomobillər','Proqramlar','Qaraj','Profil','Menyu','Görünüş rejimi','Canlı çat','Auto AI','Əlaqə','Çıxış','Dil'],ru:['Главная','Авто','Приложения','Гараж','Профиль','Меню','Тема','Живой чат','Auto AI','Контакты','Выход','Язык'],en:['Home','Cars','Apps','Garage','Profile','Menu','Theme','Live chat','Auto AI','Contact','Sign out','Language']};
+const tr=()=>labels[lang]||labels.az;
+let bar=null,menu=null,toggle=null,active='home';
+function closeMenu(){if(menu)menu.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false')}
+function mark(key){active=key;if(!bar)return;bar.querySelectorAll('[data-mobile-tab]').forEach(b=>{if(b.dataset.mobileTab===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+function remove(){bar?.remove();menu?.remove();toggle?.remove();bar=menu=toggle=null}
+function sync(){
+ if(!mobile.matches||!account||view==='admin'){remove();return}
+ const l=tr();
+ if(!bar){bar=document.createElement('nav');bar.id='apazMobileNav';document.body.append(bar);bar.addEventListener('click',e=>{const b=e.target.closest('[data-mobile-tab]');if(!b)return;closeMenu();const k=b.dataset.mobileTab;if(k==='profile')go('profile');mark(k)})}
+ if(!toggle){toggle=document.createElement('button');toggle.type='button';toggle.id='apazMobileMenuButton';toggle.setAttribute('aria-controls','apazMobileMenu');toggle.setAttribute('aria-expanded','false');toggle.innerHTML=icon('menu');document.querySelector('header .head>.tools').append(toggle);toggle.addEventListener('click',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden))})}
+ if(!menu){menu=document.createElement('div');menu.id='apazMobileMenu';menu.hidden=true;document.querySelector('header').append(menu);menu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const proxy=b.dataset.mobileProxy;closeMenu();if(proxy)document.getElementById(proxy)?.click()})}
+ bar.setAttribute('aria-label',l[5]);toggle.setAttribute('aria-label',l[5]);
+ const entries=[['home','data-action="home"'],['catalog','data-action="catalog"'],['downloads','data-action="downloads"'],['garage','data-digital="hub"'],['profile','']];
+ bar.innerHTML=entries.map(([k,attr],i)=>'<button type="button" data-mobile-tab="'+k+'" '+attr+'>'+icon(k)+'<span>'+l[i]+'</span></button>').join('');
+ menu.innerHTML='<div class="muted" style="font-size:12px;padding:2px 4px">'+l[11]+'</div><div class="ap-mobile-langs">'+['az','ru','en'].map(x=>'<button type="button" data-lang="'+x+'" class="'+(lang===x?'on':'')+'">'+x.toUpperCase()+'</button>').join('')+'</div><button type="button" data-mobile-proxy="themeToggle">'+icon('theme')+l[6]+'</button><button type="button" data-mobile-proxy="apazChatTop">'+icon('chat')+l[7]+'</button><button type="button" data-digital="assistant">'+icon('ai')+l[8]+'</button><button type="button" data-digital="garage">'+icon('garage')+l[3]+'</button><button type="button" data-action="contact">'+icon('chat')+l[9]+'</button><button type="button" data-action="logout">'+icon('logout')+l[10]+'</button>';
+ mark(view==='detail'?'catalog':view==='downloads'?'downloads':view==='profile'?'profile':view==='digital'?'garage':view==='home'&&active==='catalog'?'catalog':'home');
+}
+document.addEventListener('click',e=>{if(!mobile.matches||!menu||menu.hidden)return;if(!menu.contains(e.target)&&!toggle.contains(e.target))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu&&!menu.hidden){closeMenu();toggle?.focus()}});
+const previousRender=render;render=function(){previousRender();sync()};mobile.addEventListener?.('change',sync);sync();
+})();
 </script></body></html>
