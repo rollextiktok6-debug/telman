@@ -10,6 +10,7 @@ const pages=[
 ['wheel','Şans çarxı','🎡','Ehtimallar və fırlatma limiti'],
 ['music','Musiqi və səs','🎵','MP3 yüklə, aktivləşdir və ümumi səsi tənzimlə'],
 ['seasonal','Bayram effektləri','❄️','Qar, Yeni il, Novruz və bayram animasiyaları'],
+['clickSound','Klik səsləri','🔊','Düymə səslərini aktiv və ya deaktiv et'],
 ['bookings','Rezervasiyalar','📅','Sifarişləri qəbul et və idarə et'],
 ['chat','Canlı çat','💬','Mesajlar və moderasiya'],
 ['online','Canlı statistika','📊','Onlayn üzvlər və giriş-çıxış tarixçəsi'],
@@ -74,6 +75,10 @@ async function loadSeasonal(){const form=$('seasonalForm');if(!form)return;try{c
 async function saveSeasonal(effect){const form=$('seasonalForm');if(!form||!who||!role||!Object.hasOwn(seasonalOptions,effect))return;const status=$('seasonalStatus');const controls=['seasonalEffect','seasonalSave','seasonalOff'].map(id=>$(id));if(controls.some(el=>el.disabled))return;controls.forEach(el=>el.disabled=true);status.style.color='';status.textContent='Saxlanılır…';try{const {data,error}=await db.from('apaz_seasonal_effects').update({effect}).eq('id',1).select('effect').single();check(error);if(data?.effect!==effect)throw Error('Effekt saxlanmadı.');if(form.isConnected){controls[0].value=data.effect;status.textContent='Aktiv: '+seasonalOptions[data.effect]+' · Sayta tətbiq edildi.'}}catch(e){if(form.isConnected){status.style.color='#ff9696';status.textContent=e.message||String(e)}}finally{controls.forEach(el=>el.disabled=false)}}
 document.addEventListener('submit',e=>{if(e.target.id!=='seasonalForm')return;e.preventDefault();saveSeasonal($('seasonalEffect').value)});
 document.addEventListener('click',e=>{if(e.target.closest('#seasonalOff'))saveSeasonal('off')});
+function clickSoundPage(){return '<div class="panel"><h2>Premium klik səsləri</h2><p class="section-sub">Müştəri səhifələrində düymə və keçidlərə basıldıqda yumşaq klik səsi. Fon musiqisindən asılı deyil.</p><button id="clickSoundToggle" type="button" class="primary" role="switch" aria-checked="false" disabled>Yüklənir…</button><p id="clickSoundStatus" role="status" aria-live="polite" class="muted"></p></div>'}
+function paintClickSound(button,enabled){button.dataset.enabled=String(enabled);button.setAttribute('aria-checked',String(enabled));button.textContent=enabled?'Deaktiv et':'Aktiv et';$('clickSoundStatus').textContent=enabled?'Hazırda: Aktiv':'Hazırda: Deaktiv';$('clickSoundStatus').style.color=''}
+async function loadClickSound(){const button=$('clickSoundToggle');if(!button)return;try{const {data,error}=await db.from('apaz_seasonal_effects').select('click_enabled').eq('id',1).single();check(error);if(!button.isConnected)return;paintClickSound(button,data.click_enabled===true);button.disabled=false}catch(e){if(button.isConnected)$('clickSoundStatus').textContent='Ayar yüklənmədi: '+(e.message||String(e))}}
+document.addEventListener('click',async e=>{const button=e.target.closest('#clickSoundToggle');if(!button||button.disabled||!who||!role)return;const enabled=button.dataset.enabled!=='true';button.disabled=true;const status=$('clickSoundStatus');status.style.color='';status.textContent='Saxlanılır…';try{const {data,error}=await db.from('apaz_seasonal_effects').update({click_enabled:enabled}).eq('id',1).select('click_enabled').single();check(error);if(data?.click_enabled!==enabled)throw Error('Ayar saxlanmadı.');if(button.isConnected)paintClickSound(button,enabled)}catch(e){if(button.isConnected){status.style.color='#ff9696';status.textContent=e.message||String(e)}}finally{button.disabled=false}});
 function asyncPage(fn){fn().catch(e=>msg(e.message||String(e),true))}
 renderTab=function(){
  if(!state)return;back.hidden=section==='overview';$('sectionTitle').textContent=tabs[section]||'İdarəetmə paneli';$('refresh').hidden=section==='overview';$('publish').hidden=section==='overview'&&!dirty;
@@ -83,6 +88,7 @@ renderTab=function(){
  if(section==='prices'){x.innerHTML=priceForm();return}
  if(section==='music'){x.innerHTML=musicPage();asyncPage(loadMusic);return}
  if(section==='seasonal'){x.innerHTML=seasonalPage();asyncPage(loadSeasonal);return}
+ if(section==='clickSound'){x.innerHTML=clickSoundPage();asyncPage(loadClickSound);return}
  if(section==='reviews'){x.innerHTML=reviewsPage();asyncPage(loadReviewsAdmin);return}
  if(section==='bookings'){x.innerHTML=bookingPage();asyncPage(loadBookings);return}
  if(section==='chat'){x.innerHTML=chatPage();asyncPage(loadChat);return}
