@@ -89,4 +89,4 @@ async function showAdminInvitation(){
  }catch(e){status.textContent=e.message||String(e);status.dataset.kind='error';button.disabled=false}};
 }
 (async()=>{try{if(!window.supabase)throw Error('Giriş sistemi yüklənmədi. İnternet bağlantısını yoxla.');db=window.supabase.createClient(URL_BASE,KEY,{auth:{storage:sessionStorage,storageKey:'apaz-admin-session',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){document.getElementById('adminInviteAcceptPanel')?.remove();showLogin()}});const {data,error}=await db.auth.getSession();check(error);if(data.session){if(new URL(location.href).searchParams.has('admin_invite'))await showAdminInvitation();else await enter()}else if(new URL(location.href).searchParams.has('admin_invite'))msg('Dəvəti qəbul etmək üçün dəvət olunan hesabla daxil olun.')}catch(e){msg(e.message||String(e),true)}})();
-</script><script src="./admin-control.js?v=3"></script></body></html>
+</script><script src="./admin-control.js?v=4"></script></body></html>
