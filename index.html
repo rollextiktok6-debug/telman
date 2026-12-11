@@ -572,7 +572,9 @@ html[data-apaz-theme="day"] #apazSeasonLayer[data-effect="snow"] span{color:#86b
 (()=>{
 'use strict';
 const variants={snow:['❄','✦','•','❅'],newyear:['❄','✧','❅','✦','•'],novruz:['✿','❀','❋','🌸','🌿'],celebration:['✦','✧','◆','•','★']};
-let selected='off',layer=null,busy=false;
+let selected='off',layer=null,busy=false,clickEnabled=false,clickAudio=null,lastClick=-Infinity;
+function playClick(e){if(!clickEnabled||!e.isTrusted||view==='admin'||document.hidden||e.button!==0)return;const target=e.target.closest?.('button,a[href],input[type=button],input[type=submit],[role=button]');if(!target||target.matches(':disabled,[aria-disabled=true]')||target.closest('[inert]'))return;const now=performance.now();if(now-lastClick<75)return;lastClick=now;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;clickAudio??=new A();const ctx=clickAudio;const tone=()=>{if(!clickEnabled||ctx.state!=='running'||view==='admin'||document.hidden||performance.now()-now>200)return;const at=ctx.currentTime,o=ctx.createOscillator(),gain=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(760,at);o.frequency.exponentialRampToValueAtTime(360,at+.055);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.045,at+.004);gain.gain.exponentialRampToValueAtTime(.0001,at+.065);o.connect(gain);gain.connect(ctx.destination);o.onended=()=>{o.disconnect();gain.disconnect()};o.start(at);o.stop(at+.07)};if(ctx.state==='running')tone();else ctx.resume().then(tone).catch(()=>{})}catch{}}
+document.addEventListener('click',playClick,true);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function paint(effect){
  selected=Object.hasOwn(variants,effect)?effect:'off';
@@ -584,7 +586,7 @@ function paint(effect){
  for(let i=0;i<count;i++){const node=document.createElement('span');node.textContent=symbols[i%symbols.length];const duration=12+Math.random()*13;node.style.setProperty('--x',Math.random()*100+'%');node.style.setProperty('--size',(8+Math.random()*13)+'px');node.style.setProperty('--duration',duration+'s');node.style.setProperty('--delay',(-Math.random()*duration)+'s');node.style.setProperty('--drift',(Math.random()*100-50)+'px');node.style.setProperty('--rotation',(Math.random()*220-110)+'deg');layer.append(node)}
  document.body.append(layer);
 }
-async function refresh(){if(busy||document.hidden)return;busy=true;try{const res=await fetch(PUBLIC_API+'/rest/v1/apaz_seasonal_effects?id=eq.1&select=effect',{headers:{apikey:PUBLIC_KEY},cache:'no-store'});if(!res.ok)throw Error('Season unavailable');const rows=await res.json();paint(rows[0]?.effect||'off')}catch{paint('off')}finally{busy=false}}
+async function refresh(){if(busy||document.hidden)return;busy=true;try{const res=await fetch(PUBLIC_API+'/rest/v1/apaz_seasonal_effects?id=eq.1&select=effect,click_enabled',{headers:{apikey:PUBLIC_KEY},cache:'no-store'});if(!res.ok)throw Error('Season unavailable');const rows=await res.json();clickEnabled=rows[0]?.click_enabled===true;paint(rows[0]?.effect||'off')}catch{clickEnabled=false;paint('off')}finally{busy=false}}
 const original=render;render=function(){original();paint(selected)};reduced.addEventListener?.('change',()=>paint(selected));document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});refresh();setInterval(refresh,15000);
 })();
 </script></body></html>
