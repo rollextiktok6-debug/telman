@@ -25,3 +25,66 @@ setInterval(()=>report(),25000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)report('resume',true)});
 if(account)report('resume',true);
 })();
+
+(()=> {
+'use strict';
+// Collect only event categories; no IP, email, user ID, raw referrer or cookies.
+function trafficSource(href,referrer,ua){
+ const names={tiktok:'TikTok','tik-tok':'TikTok',tt:'TikTok',instagram:'Instagram',ig:'Instagram',google:'Google',google_ads:'Google',googleads:'Google',facebook:'Facebook',fb:'Facebook',whatsapp:'WhatsApp',telegram:'Telegram',youtube:'YouTube',yt:'YouTube'};
+ let url,host='';try{url=new URL(href)}catch{return 'Direct / unknown'}
+ const tagged=(url.searchParams.get('utm_source')||'').trim().toLowerCase();
+ if(Object.prototype.hasOwnProperty.call(names,tagged))return names[tagged];
+ if(url.searchParams.has('ttclid'))return 'TikTok';
+ if(['gclid','gbraid','wbraid'].some(k=>url.searchParams.has(k)))return 'Google';
+ try{host=new URL(referrer).hostname.toLowerCase()}catch{}
+ const domain=d=>host===d||host.endsWith('.'+d);
+ if(domain('tiktok.com'))return 'TikTok';
+ if(domain('instagram.com'))return 'Instagram';
+ if(/(^|\.)google\.(com|[a-z]{2,3}|(?:com|co)\.[a-z]{2})$/.test(host))return 'Google';
+ if(domain('facebook.com')||domain('fb.com')||domain('fb.me'))return 'Facebook';
+ if(domain('whatsapp.com')||domain('wa.me'))return 'WhatsApp';
+ if(domain('t.me')||domain('telegram.org')||domain('telegram.me'))return 'Telegram';
+ if(domain('youtube.com')||domain('youtu.be'))return 'YouTube';
+ if(/Instagram/i.test(ua))return 'Instagram';
+ if(/TikTok|musical_ly|BytedanceWebview/i.test(ua))return 'TikTok';
+ return tagged||(host&&host!==url.hostname)?'Other':'Direct / unknown';
+}
+async function trafficCountry(){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),2500);
+ try{
+  const response=await fetch('/cdn-cgi/trace',{cache:'no-store',credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
+  if(!response.ok)return null;
+  const code=(await response.text()).match(/^loc=([A-Z]{2})\r?$/m)?.[1];
+  return code&&code!=='XX'?code:null;
+ }catch{return null}finally{clearTimeout(timer)}
+}
+function writeTraffic(row){
+ if(!authClient)return;
+ authClient.from('apaz_traffic_events').insert(row).then(({error})=>{if(error)console.warn('Traffic analytics:',error.code||'unavailable')}).catch(()=>{});
+}
+let sentVisit=false;
+async function logVisit(){
+ if(sentVisit||!authClient)return;
+ sentVisit=true;
+ const source=trafficSource(location.href,document.referrer,navigator.userAgent);
+ const country=await trafficCountry();
+ writeTraffic({kind:'visit',source,country});
+}
+if(authClient)void logVisit();else window.addEventListener('load',()=>{void logVisit()},{once:true});
+document.addEventListener('click',e=>{
+ const target=e.target instanceof Element?e.target:null;
+ if(!target||!e.isTrusted)return;
+ const wa=target.closest('a[href],button[data-action="wa"]');
+ if(wa&&!wa.disabled){
+  let isWa=wa.matches('button[data-action="wa"]')&&/^\d{8,15}$/.test(String(settings.phone||'').replace(/\D/g,''));
+  if(wa.matches('a[href]')){try{const u=new URL(wa.href);isWa=u.protocol==='https:'&&['wa.me','api.whatsapp.com','web.whatsapp.com'].includes(u.hostname)||u.protocol==='whatsapp:'}catch{}}
+  if(isWa)writeTraffic({kind:'whatsapp'});
+ }
+ const car=target.closest('[data-brand],[data-model]');
+ if(!car||!account||view!=='detail')return;
+ const b=brands.find(x=>x.id===selectedBrand&&x.models.includes(selectedModel));
+ if(!b||(!car.dataset.brand&&car.dataset.model!==selectedModel))return;
+ const vehicle=(b.name+' '+selectedModel).trim().slice(0,100);
+ if(vehicle)writeTraffic({kind:'vehicle',vehicle});
+});
+})();
